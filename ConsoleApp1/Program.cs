@@ -1,40 +1,51 @@
 ﻿using System;
-// Задание 1: Первые 10 чисел Фибоначчи  
-int a = 0, b = 1, c;
-Console.WriteLine("Первые 10 чисел Фибоначчи:");
-for (int i = 0; i < 10; i++)
-{
-    Console.WriteLine(a);
-    c = a + b;
-    a = b;
-    b = c;
-}
 
-// Задание 2: Чётные числа от 2 до 20  
-Console.WriteLine("\nЧётные числа от 2 до 20:");
-for (int i = 2; i <= 20; i += 2)
+class Program
 {
-    Console.WriteLine(i);
-}
-
-// Задание 3: Таблица умножения от 1 до 5  
-Console.WriteLine("\nТаблица умножения от 1 до 5:");
-for (int i = 1; i <= 5; i++)
-{
-    for (int j = 1; j <= 5; j++)
+    static void Main()
     {
-        Console.Write($"{i * j}\t");
+        // Ввод первого числа  
+        Console.WriteLine("Please enter the first number:");
+        if (!int.TryParse(Console.ReadLine(), out int a))
+        {
+            Console.WriteLine("Error! Invalid input for the first number.");
+            return;
+        }
+
+        // Ввод второго числа  
+        Console.WriteLine("Please enter the second number:");
+        if (!int.TryParse(Console.ReadLine(), out int b))
+        {
+            Console.WriteLine("Error! Invalid input for the second number.");
+            return;
+        }
+
+        // Ввод оператора  
+        Console.WriteLine("Please enter the operator (&, |, ^):");
+        char operation = Console.ReadKey().KeyChar;
+        Console.WriteLine(); // Для переноса на новую строку
+
+        // Проверка и выполнение операции  
+        int result;
+        switch (operation)
+        {
+            case '&':
+                result = a & b;
+                break;
+            case '|':
+                result = a | b;
+                break;
+            case '^':
+                result = a ^ b;
+                break;
+            default:
+                Console.WriteLine("Error! Invalid operator.");
+                return;
+        }
+
+        // Вывод результата  
+        Console.WriteLine($"Result in decimal: {result}");
+        Console.WriteLine($"Result in binary: {Convert.ToString(result, 2)}");
+        Console.WriteLine($"Result in hexadecimal: {Convert.ToString(result, 16).ToUpper()}");
     }
-    Console.WriteLine();
 }
-
-// Задание 4: Ввод пароля с проверкой  
-string password = "qwerty";
-string userInput;
-do
-{
-    Console.Write("Введите пароль: ");
-    userInput = Console.ReadLine();
-} while (userInput != password);
-
-Console.WriteLine("Пароль принят!");
