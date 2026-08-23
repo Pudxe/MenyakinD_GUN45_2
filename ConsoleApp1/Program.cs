@@ -1,114 +1,218 @@
 ﻿using System;
+using System.Collections.Generic;
 
-struct Interval
+namespace HomeWork
 {
-    private float min;
-    private float max;
-    private static Random random = new Random();
-
-    public float Min => min;
-    public float Max => max;
-
-    public Interval(int minValue, int maxValue)
+    internal class Program
     {
-        if (minValue < 0 || maxValue < 0)
+        private class ListTask
         {
-            Console.WriteLine("Incorrect input: negative values changed to 0.");
-            min = Math.Max(0, minValue);
-            max = Math.Max(0, maxValue);
+            private readonly List<string> _listOfStrings;
+
+            public ListTask()
+            {
+                _listOfStrings = new List<string> { "First", "Second", "Third" };
+            }
+
+            public void TaskLoop()
+            {
+                Console.WriteLine("Current list: " + string.Join(", ", _listOfStrings));
+
+                Console.WriteLine("Enter a new string to add to the list:");
+                string newString = Console.ReadLine();
+                _listOfStrings.Add(newString);
+                Console.WriteLine("Updated list: " + string.Join(", ", _listOfStrings));
+
+                Console.WriteLine("Enter another string to insert in the middle of the list:");
+                string middleString = Console.ReadLine();
+                _listOfStrings.Insert(_listOfStrings.Count / 2, middleString);
+                Console.WriteLine("Final list: " + string.Join(", ", _listOfStrings));
+
+                Console.WriteLine("Type '--exit' to terminate the task.");
+            }
         }
-        else
+
+        private class DictionaryTask
         {
-            min = minValue;
-            max = maxValue;
+            private readonly Dictionary<string, int> _grades;
+
+            public DictionaryTask()
+            {
+                _grades = new Dictionary<string, int>();
+            }
+
+            public void TaskLoop()
+            {
+                while (true)
+                {
+                    Console.WriteLine("Enter student name:");
+                    string name = Console.ReadLine();
+
+                    Console.WriteLine("Enter student grade (2-5):");
+                    if (int.TryParse(Console.ReadLine(), out int grade) && grade >= 2 && grade <= 5)
+                    {
+                        _grades[name] = grade;
+                        Console.WriteLine("Grade added.");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Invalid grade. Please enter a grade between 2 and 5.");
+                        continue;
+                    }
+
+                    Console.WriteLine("Enter a student's name to retrieve their grade:");
+                    string queryName = Console.ReadLine();
+                    if (_grades.TryGetValue(queryName, out int retrievedGrade))
+                    {
+                        Console.WriteLine($"{queryName}'s grade: {retrievedGrade}");
+                    }
+                    else
+                    {
+                        Console.WriteLine($"Student '{queryName}' does not exist.");
+                    }
+
+                    Console.WriteLine("Type '--exit' to terminate the task.");
+                    if (Console.ReadLine() == "--exit") break;
+                }
+            }
         }
 
-        if (min > max)
+        private class LinkedListTask
         {
-            Console.WriteLine("Incorrect input: minValue is greater than maxValue. Swapping values.");
-            (min, max) = (max, min);
+            private class Node
+            {
+                public string Data;
+                public Node Next;
+                public Node Prev;
+
+                public Node(string data)
+                {
+                    Data = data;
+                    Next = null;
+                    Prev = null;
+                }
+            }
+
+            private Node head;
+
+            public void TaskLoop()
+            {
+                Console.WriteLine("Enter 3 to 6 elements to add to the linked list:");
+                List<string> elements = new List<string>();
+                for (int i = 0; i < 6; i++)
+                {
+                    string input = Console.ReadLine();
+                    if (input == "" && i >= 3) break; // Allow breaking input if at least 3 elements  
+                    elements.Add(input);
+                }
+
+                foreach (var element in elements)
+                {
+                    AddToEnd(element);
+                }
+
+                Console.WriteLine("Linked list in direct order:");
+                PrintForward();
+
+                Console.WriteLine("Linked list in reverse order:");
+                PrintBackward();
+
+                Console.WriteLine("Type '--exit' to terminate the task.");
+                Console.ReadLine(); // Wait for user input to exit  
+            }
+
+            private void AddToEnd(string data)
+            {
+                var newNode = new Node(data);
+                if (head == null)
+                {
+                    head = newNode;
+                    return;
+                }
+
+                Node temp = head;
+                while (temp.Next != null)
+                {
+                    temp = temp.Next;
+                }
+
+                temp.Next = newNode;
+                newNode.Prev = temp;
+            }
+
+            private void PrintForward()
+            {
+                Node temp = head;
+                while (temp != null)
+                {
+                    Console.Write(temp.Data + " ");
+                    temp = temp.Next;
+                }
+                Console.WriteLine();
+            }
+
+            private void PrintBackward()
+            {
+                Node temp = head;
+                if (temp == null) return;
+
+                while (temp.Next != null)
+                {
+                    temp = temp.Next;
+                }
+
+                while (temp != null)
+                {
+                    Console.Write(temp.Data + " ");
+                    temp = temp.Prev;
+                }
+                Console.WriteLine();
+            }
         }
 
-        if (min == max)
+        static void Main(string[] args)
         {
-            Console.WriteLine("Incorrect input: values are equal. Increasing max by 10.");
-            max += 10;
+            Console.WriteLine("Enter 1, 2, or 3 to check task 1, 2, or 3:");
+            if (int.TryParse(Console.ReadLine(), out int task))
+            {
+                switch (task)
+                {
+                    case 1:
+                        CheckTaskFirst();
+                        break;
+                    case 2:
+                        CheckTaskSecond();
+                        break;
+                    case 3:
+                        CheckTaskThird();
+                        break;
+                    default:
+                        Console.WriteLine("Invalid task number!");
+                        break;
+                }
+            }
+            else
+            {
+                Console.WriteLine("Invalid input. Please enter a number.");
+            }
         }
-    }
 
-    public float Get()
-    {
-        return (float)(random.NextDouble() * (max - min) + min);
-    }
-}
-
-class Unit
-{
-    public string Name { get; }
-    public Interval Damage { get; }
-
-    public Unit(string name, int minDamage, int maxDamage)
-    {
-        Name = name;
-        Damage = new Interval(minDamage, maxDamage);
-    }
-}
-
-class Weapon
-{
-    public string Name { get; }
-    public Interval Damage { get; }
-
-    public Weapon(string name, int minDamage, int maxDamage)
-    {
-        Name = name;
-        Damage = new Interval(minDamage, maxDamage);
-    }
-}
-
-class Room
-{
-    public Unit Unit { get; }
-    public Weapon Weapon { get; }
-
-    public Room(Unit unit, Weapon weapon)
-    {
-        Unit = unit;
-        Weapon = weapon;
-    }
-}
-
-class Dungeon
-{
-    private Room[] rooms;
-
-    public Dungeon()
-    {
-        rooms = new Room[]
+        private static void CheckTaskFirst()
         {
-            new Room(new Unit("Warrior", 10, 20), new Weapon("Sword", 5, 15)),
-            new Room(new Unit("Mage", 8, 18), new Weapon("Staff", 4, 14)),
-            new Room(new Unit("Rogue", 12, 22), new Weapon("Dagger", 6, 16))
-        };
-    }
-
-    public void ShowRooms()
-    {
-        for (int i = 0; i < rooms.Length; i++)
-        {
-            var room = rooms[i];
-            Console.WriteLine("Unit of room: " + room.Unit.Name);
-            Console.WriteLine("Weapon of room: " + room.Weapon.Name);
-            Console.WriteLine("---");
+            var listTask = new ListTask();
+            listTask.TaskLoop();
         }
-    }
-}
 
-class Program
-{
-    static void Main()
-    {
-        Dungeon dungeon = new Dungeon();
-        dungeon.ShowRooms();
+        private static void CheckTaskSecond()
+        {
+            var dictionaryTask = new DictionaryTask();
+            dictionaryTask.TaskLoop();
+        }
+
+        private static void CheckTaskThird()
+        {
+            var linkedListTask = new LinkedListTask();
+            linkedListTask.TaskLoop();
+        }
     }
 }
