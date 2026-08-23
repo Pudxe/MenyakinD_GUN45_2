@@ -1,51 +1,114 @@
 ﻿using System;
 
+struct Interval
+{
+    private float min;
+    private float max;
+    private static Random random = new Random();
+
+    public float Min => min;
+    public float Max => max;
+
+    public Interval(int minValue, int maxValue)
+    {
+        if (minValue < 0 || maxValue < 0)
+        {
+            Console.WriteLine("Incorrect input: negative values changed to 0.");
+            min = Math.Max(0, minValue);
+            max = Math.Max(0, maxValue);
+        }
+        else
+        {
+            min = minValue;
+            max = maxValue;
+        }
+
+        if (min > max)
+        {
+            Console.WriteLine("Incorrect input: minValue is greater than maxValue. Swapping values.");
+            (min, max) = (max, min);
+        }
+
+        if (min == max)
+        {
+            Console.WriteLine("Incorrect input: values are equal. Increasing max by 10.");
+            max += 10;
+        }
+    }
+
+    public float Get()
+    {
+        return (float)(random.NextDouble() * (max - min) + min);
+    }
+}
+
+class Unit
+{
+    public string Name { get; }
+    public Interval Damage { get; }
+
+    public Unit(string name, int minDamage, int maxDamage)
+    {
+        Name = name;
+        Damage = new Interval(minDamage, maxDamage);
+    }
+}
+
+class Weapon
+{
+    public string Name { get; }
+    public Interval Damage { get; }
+
+    public Weapon(string name, int minDamage, int maxDamage)
+    {
+        Name = name;
+        Damage = new Interval(minDamage, maxDamage);
+    }
+}
+
+class Room
+{
+    public Unit Unit { get; }
+    public Weapon Weapon { get; }
+
+    public Room(Unit unit, Weapon weapon)
+    {
+        Unit = unit;
+        Weapon = weapon;
+    }
+}
+
+class Dungeon
+{
+    private Room[] rooms;
+
+    public Dungeon()
+    {
+        rooms = new Room[]
+        {
+            new Room(new Unit("Warrior", 10, 20), new Weapon("Sword", 5, 15)),
+            new Room(new Unit("Mage", 8, 18), new Weapon("Staff", 4, 14)),
+            new Room(new Unit("Rogue", 12, 22), new Weapon("Dagger", 6, 16))
+        };
+    }
+
+    public void ShowRooms()
+    {
+        for (int i = 0; i < rooms.Length; i++)
+        {
+            var room = rooms[i];
+            Console.WriteLine("Unit of room: " + room.Unit.Name);
+            Console.WriteLine("Weapon of room: " + room.Weapon.Name);
+            Console.WriteLine("---");
+        }
+    }
+}
+
 class Program
 {
     static void Main()
     {
-        // Ввод первого числа  
-        Console.WriteLine("Please enter the first number:");
-        if (!int.TryParse(Console.ReadLine(), out int a))
-        {
-            Console.WriteLine("Error! Invalid input for the first number.");
-            return;
-        }
-
-        // Ввод второго числа  
-        Console.WriteLine("Please enter the second number:");
-        if (!int.TryParse(Console.ReadLine(), out int b))
-        {
-            Console.WriteLine("Error! Invalid input for the second number.");
-            return;
-        }
-
-        // Ввод оператора  
-        Console.WriteLine("Please enter the operator (&, |, ^):");
-        char operation = Console.ReadKey().KeyChar;
-        Console.WriteLine(); // Для переноса на новую строку
-
-        // Проверка и выполнение операции  
-        int result;
-        switch (operation)
-        {
-            case '&':
-                result = a & b;
-                break;
-            case '|':
-                result = a | b;
-                break;
-            case '^':
-                result = a ^ b;
-                break;
-            default:
-                Console.WriteLine("Error! Invalid operator.");
-                return;
-        }
-
-        // Вывод результата  
-        Console.WriteLine($"Result in decimal: {result}");
-        Console.WriteLine($"Result in binary: {Convert.ToString(result, 2)}");
-        Console.WriteLine($"Result in hexadecimal: {Convert.ToString(result, 16).ToUpper()}");
+        Dungeon dungeon = new Dungeon();
+        dungeon.ShowRooms();
     }
 }
